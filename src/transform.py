@@ -1,101 +1,112 @@
-import pandas as pd
-
+import numpy as np
 
 # REPORT
   
 # Obtain unvalid data
-
+class REPORT():
 # Función que verifica si el volumen es no negativo marcandolo como True
-def invalid_volume(df):
-   try:
-      return df["Volume"]> 0
-   except KeyError as error:
-      raise RuntimeError(f"Error al validar el volumen no negativo. Error: {error}") from error
+   def invalid_volume(self,df):
+      try:
+         return df["Volume"]> 0
+      except KeyError as error:
+         raise RuntimeError(f"Error al validar el volumen no negativo. Error: {error}") from error
 
-# Función que verifica si el precio máximo es no negativo marcandolo como True
-def invalid_high(df):
-   try:
-      return df["High"]> 0
-   except KeyError as error:
-      raise RuntimeError(f"Error al validar el precio máximo no negativo. Error: {error}") from error   
+   # Función que verifica si el precio máximo es no negativo marcandolo como True
+   def invalid_high(self,df):
+      try:
+         return df["High"]> 0
+      except KeyError as error:
+         raise RuntimeError(f"Error al validar el precio máximo no negativo. Error: {error}") from error   
 
-# Función que verficia si el precio mínimo es no negativo marcandolo como True
-def invalid_low(df):
-   try:
-      return df["Low"]> 0
-   except KeyError as error:
-      raise RuntimeError(f"Error al validar el precio mínimo no negativo. Error: {error}") from error
+   # Función que verficia si el precio mínimo es no negativo marcandolo como True
+   def invalid_low(self,df):
+      try:
+         return df["Low"]> 0
+      except KeyError as error:
+         raise RuntimeError(f"Error al validar el precio mínimo no negativo. Error: {error}") from error
 
-# Función que verifica si el precio de apertura es no negativo marcandolo como True
-def invalid_open(df):
-   try:
-      return df["Open"]> 0
-   except KeyError as error:
-      raise RuntimeError(f"Error al validar el precio de apertura no negativo. Error: {error}") from error
+   # Función que verifica si el precio de apertura es no negativo marcandolo como True
+   def invalid_open(self,df):
+      try:
+         return df["Open"]> 0
+      except KeyError as error:
+         raise RuntimeError(f"Error al validar el precio de apertura no negativo. Error: {error}") from error
 
-# Función que verifica si el precio de clausura es no negativo marcandolo como True
-def invalid_close(df):
-   try:
-      return df["Close"]> 0
-   except KeyError as error:
-      raise RuntimeError(f"Error al validar el precio de clausura no negativo. Error: {error}") from error
+   # Función que verifica si el precio de clausura es no negativo marcandolo como True
+   def invalid_close(self,df):
+      try:
+         return df["Close"]> 0
+      except KeyError as error:
+         raise RuntimeError(f"Error al validar el precio de clausura no negativo. Error: {error}") from error
 
-# Función que verifica si el el precio máximo es mayor que el precio mínimo un valor nulo marcandolo como True
-def invalid_highlow_relationship(df):
-   try:
-      return df['High']>df['Low']
-   except KeyError as error:
-      raise RuntimeError(f"Error al validar la relación entre el mínimo y máximo precio. Error: {error}") from error
+   # Función que verifica si el el precio máximo es mayor que el precio mínimo un valor nulo marcandolo como True
+   def invalid_highlow_relationship(self,df):
+      try:
+         return df['High']>df['Low']
+      except KeyError as error:
+         raise RuntimeError(f"Error al validar la relación entre el mínimo y máximo precio. Error: {error}") from error
 
-# Función que verifica si el valor es no negativo marcandolo como True
-def invalid_value(df):
-   try:
-      return df["Value"]> 0
-   except KeyError as error:
-      raise RuntimeError(f"Error al validar el valor no negativo. Error: {error}") from error
+   # Función que verifica si el valor es no negativo marcandolo como True
+   def invalid_value(self,df):
+      try:
+         return df["Value"]> 0
+      except KeyError as error:
+         raise RuntimeError(f"Error al validar el valor no negativo. Error: {error}") from error
 
-# Función que verifica si la observación no tiene ningun valor nulo marcandolo como True
-def notnull(df): 
-   try:
-      return ~df.isna().any(axis=1)
-   except Exception as e:
-      raise RuntimeError(f"Error al encontrar los índices de los datos con algún valor nulo. Error: {e}") from e
+   # Función que verifica si la observación no tiene ningun valor nulo marcandolo como True
+   def notnull(self,df): 
+      try:
+         return ~df.isna().any(axis=1)
+      except Exception as e:
+         raise RuntimeError(f"Error al encontrar los índices de los datos con algún valor nulo. Error: {e}") from e
 
-# Función que verifica si una obsevación tiene una fecha duplicada, marcando True para el segundo duplicado y False para la primera aparición 
-def duplicated_dates(df): 
-   try:
-      return df['Date'].duplicated(Keep='first')          
-   except Exception as e:
-      raise RuntimeError(f"Error en encontrar los indicies duplicados. Error: {e}") from e 
+   # Función que verifica si una obsevación tiene una fecha duplicada, marcando True para el segundo duplicado y False para la primera aparición 
+   def duplicated_dates(self,df): 
+      try:
+         return df['Date'].duplicated(Keep='first')          
+      except Exception as e:
+         raise RuntimeError(f"Error en encontrar los indicies duplicados. Error: {e}") from e 
 
-# Función que verfica si una observación pasa todas los filtros devolviendo True si lo hace
-def report(df):
-   if not "Value" in df.columns():
-      df_filtrado = df[invalid_open(df)]
-      df_filtrado = df[invalid_low(df)]
-      df_filtrado = df[invalid_highlow_relationship(df)]
-      df_filtrado = df[invalid_high(df)]
-      df_filtrado = df[invalid_close(df)]
-      df_filtrado = df[invalid_volume(df)] 
-   else:   
-      df_filtrado = df[invalid_value(df)]
+   # Función que verfica si una observación pasa todas los filtros devolviendo True si lo hace
+   def report(self,df):
+      if not "Value" in df.columns():
+         df_filtrado = df[self.invalid_open(df)]
+         df_filtrado = df[self.invalid_low(df)]
+         df_filtrado = df[self.invalid_highlow_relationship(df)]
+         df_filtrado = df[self.invalid_high(df)]
+         df_filtrado = df[self.invalid_close(df)]
+         df_filtrado = df[self.invalid_volume(df)] 
+      else:   
+         df_filtrado = df[self.invalid_value(df)]
 
-   return df.index.to_series().isin(df_filtrado.index)
+      return df.index.to_series().isin(df_filtrado.index)
 
 
 # CLEAN
-
+class Clean(REPORT):
 # Funcion que elimina los duplicados excepto la primera aparición
-def without_duplicated(df):
-   return df[~duplicated_dates(df)]
+   def without_duplicated(self,df):
+      return df[~self.duplicated_dates(df)]
 
-# Funcion que elimina los datos con al menos un valor nulo
-def without_null(df):
-   return df[notnull(df)]
+   # Funcion que elimina los datos con al menos un valor nulo
+   def without_null(self,df):
+      return df[self.notnull(df)]
 
-# Función que elimina los datos que no pasan la prueba de calidad
-def valid_register(df):
-   return df[report(df)]
+   # Función que elimina los datos que no pasan la prueba de calidad
+   def valid_register(self,df):
+      return df[self.report(df)]
 
+# TRANSFORM   
+# Funcion que agrega un atributo sin valores
+class Transform:
+
+# Funcion que agrega un atributo sin valores   
+   def add_nan(self,df): 
+      df['Volume'] = np.nan
+      return df
+
+# Funcion que agrega un asin valores   
+   def add_column_ticker(self,df,ticker):
+      return df.insert(1, "ticker", ticker)
 
 
