@@ -68,7 +68,7 @@ def duplicated_dates(df):
    except Exception as e:
       raise RuntimeError(f"Error en encontrar los indicies duplicados. Error: {e}") from e 
 
-# Función que verfica si una observación pasa todas los filtros devolviendo los indices que sobrevivieron.
+# Función que verfica si una observación pasa todas los filtros devolviendo True si lo hace
 def report(df):
    if not "Value" in df.columns():
       df_filtrado = df[invalid_open(df)]
@@ -85,12 +85,15 @@ def report(df):
 
 # CLEAN
 
+# Funcion que elimina los duplicados excepto la primera aparición
 def without_duplicated(df):
    return df[~duplicated_dates(df)]
-   
+
+# Funcion que elimina los datos con al menos un valor nulo
 def without_null(df):
    return df[notnull(df)]
-   
+
+# Función que elimina los datos que no pasan la prueba de calidad
 def valid_register(df):
    return df[report(df)]
 
