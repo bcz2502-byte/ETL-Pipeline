@@ -1,18 +1,27 @@
 from sqlalchemy import create_engine
 from sqlalchemy.engine import URL
 
+
 class Load:
-    def __init__(self):  
+
+### Conexión a la base de datos    
+    def __init__(self,db_name,user,password,host,port):  
+       self.db_name = db_name
+       self.user = user
+       self.password = password
+       self.host = host
+       self.port = port    
        self.url = URL.create(
            drivername="postgresql+psycopg2",
-           username="postgres",
-           password="Bombastic123@",
-           host="localhost",
-           port=5432,
-           database="database"
+           username=self.username,
+           password=self.password,
+           host=self.host,
+           port=self.port,
+           database=self.db_name
        )
        self.engine = create_engine(self.url)
 
+### Función que inserta un dataframe en una base de datos
     def append_dataframe(self,df,table):       
         df.to_sql(
             name=table,
@@ -20,3 +29,4 @@ class Load:
             if_exists="append",
             index=False
         )
+
