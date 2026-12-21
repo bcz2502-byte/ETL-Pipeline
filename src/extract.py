@@ -72,6 +72,19 @@ def normalize_yf(data):
    return data
 
 
-print(normalize_yf(extract_yf('2026-01-01','2026-12-31','^VIX')))
+print("----------------------------------")
+print(normalize_fred(extract_fred('2026-01-01','2026-12-31','DFII10')))
 print("----------------------------------")
 print(normalize_fred(extract_fred('2026-01-01','2026-12-31','DGS10')))
+print("----------------------------------")
+print(normalize_fred(extract_fred('2026-01-01','2026-12-31','T5YIE')))
+print("----------------------------------")
+print(normalize_yf(extract_yf('2026-01-01','2026-12-31','^VIX')))
+print("GOLD")
+print(normalize_yf(extract_yf('2026-01-01','2026-12-31','GC=F')))
+print("----------------------------------")
+print(normalize_yf(extract_yf('2026-01-01','2026-12-31','^GSPC')))
+print("SILVER")
+print(normalize_yf(extract_yf('2026-01-01','2026-12-31','SI=F')))
+print("DOLLAR")
+print(normalize_yf(extract_yf('2026-01-01','2026-12-31','DX-Y.NYB')))
