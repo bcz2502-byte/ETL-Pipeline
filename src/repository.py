@@ -34,13 +34,13 @@ class DataBaseRepository:
         with self.connection.cursor() as cur:
            cur.execute( """
          CREATE TABLE IF NOT EXISTS precios_del_mercado(
-            date DATE NOT NULL,
+            Date DATE NOT NULL,
             ticker VARCHAR(25) NOT NULL,
-            open NUMERIC,
-            high NUMERIC,
-            low NUMERIC,
-            close NUMERIC,
-            volume BIGINT,
+            Open NUMERIC,
+            High NUMERIC,
+            Low NUMERIC,
+            Close NUMERIC,
+            Volume BIGINT,
             PRIMARY KEY (date, ticker),
             FOREIGN KEY (ticker) REFERENCES activos(ticker)
           );
@@ -50,13 +50,13 @@ class DataBaseRepository:
         with self.connection.cursor() as cur:
            cur.execute( """
          CREATE TABLE IF NOT EXISTS registros_indicadores_ohlcv(
-            date DATE NOT NULL,
+            Date DATE NOT NULL,
             ticker VARCHAR(25) NOT NULL ,
-            open NUMERIC,
-            high NUMERIC,
-            low NUMERIC,
-            close NUMERIC,
-            volume BIGINT,
+            Open NUMERIC,
+            High NUMERIC,
+            Low NUMERIC,
+            Close NUMERIC,
+            Volume BIGINT,
             PRIMARY KEY (date, ticker),
             FOREIGN KEY (ticker) REFERENCES indicadores(ticker)
           );
@@ -68,10 +68,27 @@ class DataBaseRepository:
          CREATE TABLE IF NOT EXISTS registros_indicadores_value(
             date DATE NOT NULL,
             ticker VARCHAR(25) NOT NULL,
-            value NUMERIC,
+            Value NUMERIC,
             PRIMARY KEY (date, ticker),
             FOREIGN KEY (ticker) REFERENCES indicadores(ticker)
           );
          """)
 
 
+    def add_asset(self,ticker,name,category):
+       
+        with self.connection.cursor() as cur:
+           cur.execute("""
+           INSERT INTO activos(ticker,name,category)
+           VALUES (%s,%s,%s);
+           """,
+           (ticker,name,category))
+
+    def add_indicator(self,ticker,name,category):
+       
+        with self.connection.cursor() as cur:
+           cur.execute("""
+           INSERT INTO indicadores(ticker,name,category)
+           VALUES (%s,%s,%s);
+           """,
+           (ticker,name,category))
