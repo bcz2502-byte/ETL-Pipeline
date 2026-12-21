@@ -31,9 +31,13 @@ db_password = os.environ["DB_PASSWORD"]
 
 ### Funcion que crea la base de datos con las tablas en PostgreSQL
 def create_database(dbname):
-   with DataBaseConnection(db_name,db_user,db_password,db_host,db_port) as psql:            
+   with DataBaseConnection(db_name,db_user,db_password,db_host,db_port,autocommit=True) as psql:            
       repo = DataBaseRepository(psql)
       repo.create_db(dbname)
+
+def create_tables(dbname):
+   with DataBaseConnection(dbname,db_user,db_password,db_host,db_port) as psql:            
+      repo = DataBaseRepository(psql)
       repo.create_table_assets()
       repo.create_table_indicator()
       repo.create_table_market()
@@ -82,7 +86,9 @@ def load_dataframe(db_name,user,password,host,port,dataframe,table):
 
 ### Funcion Main
 def main():
+   t =Transform()
    create_database("base_de_datos")
+   create_tables("base_de_datos")
    fill_tables("base_de_datos")
 
    for i in fred_list:
@@ -92,26 +98,25 @@ def main():
       load_dataframe("base_de_datos",db_user,db_password,db_host,db_port,df,"registros_indicadores_value")
 
    for i in yf_list_assets:
-      extract_yf_df("2016-12-31","2026-12-31",i)
+      df = extract_yf_df("2016-12-31","2026-12-31",i)
       df = processed_database(df)
       df = t.add_column_ticker(df,i)   
       load_dataframe("base_de_datos",db_user,db_password,db_host,db_port,df,"precios_del_mercado")
    
-   extract_yf_df("2016-12-31","2026-12-31","^GSPC")
+   df = extract_yf_df("2016-12-31","2026-12-31","^GSPC")
    df = processed_database(df)
    df = t.add_column_ticker(df,"^GSPC")    
    load_dataframe("base_de_datos",db_user,db_password,db_host,db_port,df,"registros_indicadores_ohlcv")      
 
-   extract_yf_df("2016-12-31","2026-12-31","DX-Y.NYB")
+   df = extract_yf_df("2016-12-31","2026-12-31","DX-Y.NYB")
    df = processed_database(df)
    t = Transform()
    df = t.add_nan(df)
    df = t.add_column_ticker(df,"DX-Y.NYB")     
    load_dataframe("base_de_datos",db_user,db_password,db_host,db_port,df,"precios_del_mercado")
    
-   extract_yf_df("2016-12-31","2026-12-31","^VIX")
+   df = extract_yf_df("2016-12-31","2026-12-31","^VIX")
    df = processed_database(df)
-   t = Transform()
    df = t.add_nan(df)
    df = t.add_column_ticker(df,"^VIX")   
    load_dataframe("base_de_datos",db_user,db_password,db_host,db_port,df,"registros_indicadores_ohlcv")   
