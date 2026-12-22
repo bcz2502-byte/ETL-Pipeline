@@ -1,11 +1,24 @@
+from psycopg2 import sql
+
 class DataBaseRepository:
 
     def __init__(self,connection):
         self.connection = connection
    
-    def create_db(self,db_name):
-        with self.connection.cursor() as cur:
-           cur.execute(f"CREATE DATABASE {db_name}")
+    def create_db(self, db_name):
+       with self.connection.cursor() as cur:
+
+         cur.execute(
+               "SELECT 1 FROM pg_database WHERE datname = %s",      # Busca una base de datos con el nombre indicado
+               (db_name,)
+         )
+
+         if cur.fetchone() is None:
+               cur.execute(
+                  sql.SQL("CREATE DATABASE {}").format(
+                     sql.Identifier(db_name)
+                  )
+               )
 
 
     def create_table_assets(self,):
@@ -15,7 +28,7 @@ class DataBaseRepository:
             id SERIAL PRIMARY KEY,
             ticker VARCHAR(25) UNIQUE NOT NULL,
             name VARCHAR(100) NOT NULL,
-            category VARCHAR(25)
+            category VARCHAR(100)
           );
          """)
            
@@ -26,7 +39,7 @@ class DataBaseRepository:
             id SERIAL PRIMARY KEY,
             ticker VARCHAR(25) UNIQUE NOT NULL,
             name VARCHAR(100),
-            category VARCHAR(25)
+            category VARCHAR(100)
           );
          """)                      
 
@@ -34,13 +47,13 @@ class DataBaseRepository:
         with self.connection.cursor() as cur:
            cur.execute( """
          CREATE TABLE IF NOT EXISTS precios_del_mercado(
-            Date DATE NOT NULL,
+            date DATE NOT NULL,
             ticker VARCHAR(25) NOT NULL,
-            Open NUMERIC,
-            High NUMERIC,
-            Low NUMERIC,
-            Close NUMERIC,
-            Volume BIGINT,
+            open NUMERIC,
+            high NUMERIC,
+            low NUMERIC,
+            close NUMERIC,
+            volume BIGINT,
             PRIMARY KEY (date, ticker),
             FOREIGN KEY (ticker) REFERENCES activos(ticker)
           );
@@ -50,13 +63,13 @@ class DataBaseRepository:
         with self.connection.cursor() as cur:
            cur.execute( """
          CREATE TABLE IF NOT EXISTS registros_indicadores_ohlcv(
-            Date DATE NOT NULL,
+            date DATE NOT NULL,
             ticker VARCHAR(25) NOT NULL ,
-            Open NUMERIC,
-            High NUMERIC,
-            Low NUMERIC,
-            Close NUMERIC,
-            Volume BIGINT,
+            open NUMERIC,
+            high NUMERIC,
+            low NUMERIC,
+            close NUMERIC,
+            volume BIGINT,
             PRIMARY KEY (date, ticker),
             FOREIGN KEY (ticker) REFERENCES indicadores(ticker)
           );
@@ -68,7 +81,7 @@ class DataBaseRepository:
          CREATE TABLE IF NOT EXISTS registros_indicadores_value(
             date DATE NOT NULL,
             ticker VARCHAR(25) NOT NULL,
-            Value NUMERIC,
+            value NUMERIC,
             PRIMARY KEY (date, ticker),
             FOREIGN KEY (ticker) REFERENCES indicadores(ticker)
           );
@@ -92,3 +105,25 @@ class DataBaseRepository:
            VALUES (%s,%s,%s);
            """,
            (ticker,name,category))
+   
+    def get_asset(self,ticker):
+         with self.connection.cursor() as cur:
+            cur.execute(""" 
+            SELECT * FROM activos
+            WHERE ticker = %s
+            """,
+            (ticker,)
+            )
+            resultados = cur.fetchone()            
+         return resultados
+
+    def get_indicator(self,ticker):
+         with self.connection.cursor() as cur:
+            cur.execute(""" 
+            SELECT * FROM indicadores
+            WHERE ticker = %s
+            """,
+            (ticker,)
+            )
+            resultados = cur.fetchone()            
+         return resultados    
