@@ -1,5 +1,5 @@
 import numpy as np
-
+import pandas as pd
 # REPORT
   
 # Obtain unvalid data
@@ -7,7 +7,10 @@ class REPORT():
 # Función que verifica si el volumen es no negativo marcandolo como True
    def invalid_volume(self,df):
       try:
-         return df["Volume"]> 0
+         if "Volume" in df.columns:
+            return df["Volume"]> 0
+         else:
+            return pd.Series(True, index=df.index)
       except KeyError as error:
          raise RuntimeError(f"Error al validar el volumen no negativo. Error: {error}") from error
 
@@ -63,19 +66,19 @@ class REPORT():
    # Función que verifica si una obsevación tiene una fecha duplicada, marcando True para el segundo duplicado y False para la primera aparición 
    def duplicated_dates(self,df): 
       try:
-         return df['Date'].duplicated(Keep='first')          
+         return df['Date'].duplicated(keep='first')          
       except Exception as e:
          raise RuntimeError(f"Error en encontrar los indicies duplicados. Error: {e}") from e 
 
    # Función que verfica si una observación pasa todas los filtros devolviendo True si lo hace
    def report(self,df):
-      if not "Value" in df.columns():
+      if not "Value" in df.columns:
          df_filtrado = df[self.invalid_open(df)]
-         df_filtrado = df[self.invalid_low(df)]
-         df_filtrado = df[self.invalid_highlow_relationship(df)]
-         df_filtrado = df[self.invalid_high(df)]
-         df_filtrado = df[self.invalid_close(df)]
-         df_filtrado = df[self.invalid_volume(df)] 
+         df_filtrado = df_filtrado[self.invalid_low(df_filtrado)]
+         df_filtrado = df_filtrado[self.invalid_highlow_relationship(df_filtrado)]
+         df_filtrado = df_filtrado[self.invalid_high(df_filtrado)]
+         df_filtrado = df_filtrado[self.invalid_close(df_filtrado)]
+         df_filtrado = df_filtrado[self.invalid_volume(df_filtrado)] 
       else:   
          df_filtrado = df[self.invalid_value(df)]
 
@@ -102,11 +105,12 @@ class Transform:
 
 # Funcion que agrega un atributo sin valores   
    def add_nan(self,df): 
-      df['Volume'] = np.nan
+      df['volume'] = np.nan
       return df
 
 # Funcion que agrega un asin valores   
    def add_column_ticker(self,df,ticker):
-      return df.insert(1, "ticker", ticker)
+      df.insert(1, "ticker", ticker)
+      return df
 
 
