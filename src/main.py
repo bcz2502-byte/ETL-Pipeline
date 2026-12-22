@@ -48,14 +48,22 @@ def create_tables(dbname):
 def fill_tables(db_name):
    with DataBaseConnection(db_name,db_user,db_password,db_host,db_port) as psql:            
       repo = DataBaseRepository(psql)
-      repo.add_asset("GC=F","Furuos del Oro","Activo financiero derivado")
-      repo.add_asset("SI=F","Futuros de la Plata","Activo financiero derivado")
-      repo.add_asset("DX-Y.NYB","Índice del dólar (DXY)","Índice financiero de divisas")
-      repo.add_indicator("T5YIE","Inflación implícita a 5 años","Indicador financiero de expectativas")
-      repo.add_indicator("DGS10","Rentabilidad nominal del Treasury a 10 años","Indicador financiero")
-      repo.add_indicator("DFII10","Rentabilidad real del Treasury a 10 años","Indicador financiero")
-      repo.add_indicator("^VIX","Índice de volatilidad VIX","Indicador financiero de riesgo")
-      repo.add_indicator("^GSPC","Índice S&P 500","Índice bursátil")
+      if not repo.get_asset("GC=F"):
+         repo.add_asset("GC=F","Furuos del Oro","Activo financiero derivado")
+      if not repo.get_asset("SI=F"):   
+         repo.add_asset("SI=F","Futuros de la Plata","Activo financiero derivado")
+      if not repo.get_asset("DX-Y.NYB"):
+         repo.add_asset("DX-Y.NYB","Índice del dólar (DXY)","Índice financiero de divisas")
+      if not repo.get_indicator("T5YIE"):
+         repo.add_indicator("T5YIE","Inflación implícita a 5 años","Indicador financiero de expectativas")
+      if not repo.get_indicator("DGS10"):
+         repo.add_indicator("DGS10","Rentabilidad nominal del Treasury a 10 años","Indicador financiero")
+      if not repo.get_indicator("DFII10"):
+         repo.add_indicator("DFII10","Rentabilidad real del Treasury a 10 años","Indicador financiero")
+      if not repo.get_indicator("^VIX"):
+         repo.add_indicator("^VIX","Índice de volatilidad VIX","Indicador financiero de riesgo")
+      if not repo.get_indicator("^GSPC"):
+         repo.add_indicator("^GSPC","Índice S&P 500","Índice bursátil")
 
 ### Funcion que extrae los datos y obtiene un DataFrame en FRED
 def extract_fred_df(observation_start,observation_end,series_id,fred_api_key):
@@ -77,6 +85,7 @@ def processed_database(dataframe):
    dataframe = clean.without_duplicated(dataframe)
    dataframe = clean.without_null(dataframe)
    dataframe = clean.valid_register(dataframe)
+   dataframe.columns = dataframe.columns.str.lower()
    return dataframe
 
 ### Funcion que carga los datos a la base de datos
@@ -88,9 +97,12 @@ def load_dataframe(db_name,user,password,host,port,dataframe,table):
 def main():
    t =Transform()
    create_database("base_de_datos")
+   print("Base creada")
    create_tables("base_de_datos")
+   print("Tablas creadas")
    fill_tables("base_de_datos")
-
+   print("Tablas llenadas")
+   print("Iniciamos la insersión de datos")
    for i in fred_list:
       df = extract_fred_df("2016-01-01","2026-12-31",i,fred_api_key)
       df = processed_database(df)
@@ -102,12 +114,12 @@ def main():
       df = processed_database(df)
       df = t.add_column_ticker(df,i)   
       load_dataframe("base_de_datos",db_user,db_password,db_host,db_port,df,"precios_del_mercado")
-   
+  
    df = extract_yf_df("2016-12-31","2026-12-31","^GSPC")
    df = processed_database(df)
    df = t.add_column_ticker(df,"^GSPC")    
    load_dataframe("base_de_datos",db_user,db_password,db_host,db_port,df,"registros_indicadores_ohlcv")      
-
+   
    df = extract_yf_df("2016-12-31","2026-12-31","DX-Y.NYB")
    df = processed_database(df)
    t = Transform()
@@ -120,6 +132,7 @@ def main():
    df = t.add_nan(df)
    df = t.add_column_ticker(df,"^VIX")   
    load_dataframe("base_de_datos",db_user,db_password,db_host,db_port,df,"registros_indicadores_ohlcv")   
+   print("Hemos insertado todo correctamente")
 
 if __name__ == "__main__":
     main()
