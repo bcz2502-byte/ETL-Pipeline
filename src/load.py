@@ -13,7 +13,7 @@ class Load:
        self.port = port    
        self.url = URL.create(
            drivername="postgresql+psycopg2",
-           username=self.username,
+           username=self.user,
            password=self.password,
            host=self.host,
            port=self.port,
