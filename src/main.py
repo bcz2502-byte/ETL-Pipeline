@@ -1,10 +1,14 @@
 from extract import Extraction
-from conection import DataBaseConnection
+from connection import DataBaseConnection
 from transform import Clean, Transform
 from load import Load
 from repository import DataBaseRepository
 from dotenv import load_dotenv
 import os
+import logging
+from logging_config import setup_logging
+
+logger = logging.getLogger(__name__)
 
 # Lista de los id de FRED
 fred_list = ["DFII10","DGS10","T5YIE"]
@@ -49,7 +53,7 @@ def fill_tables(db_name):
    with DataBaseConnection(db_name,db_user,db_password,db_host,db_port) as psql:            
       repo = DataBaseRepository(psql)
       if not repo.get_asset("GC=F"):
-         repo.add_asset("GC=F","Furuos del Oro","Activo financiero derivado")
+         repo.add_asset("GC=F","Futuros del Oro","Activo financiero derivado")
       if not repo.get_asset("SI=F"):   
          repo.add_asset("SI=F","Futuros de la Plata","Activo financiero derivado")
       if not repo.get_asset("DX-Y.NYB"):
@@ -95,44 +99,53 @@ def load_dataframe(db_name,user,password,host,port,dataframe,table):
 
 ### Funcion Main
 def main():
+   setup_logging(level="INFO")
+   logger.info("Pipeline iniciado")
+
    t =Transform()
    create_database("base_de_datos")
-   print("Base creada")
+   
    create_tables("base_de_datos")
-   print("Tablas creadas")
+   
    fill_tables("base_de_datos")
-   print("Tablas llenadas")
-   print("Iniciamos la insersión de datos")
+  
+
+   
    for i in fred_list:
+      logger.info(f'Extrayendo, analizando y procesando: {i}')
       df = extract_fred_df("2016-01-01","2026-12-31",i,fred_api_key)
       df = processed_database(df)
       df = t.add_column_ticker(df,i)   
       load_dataframe("base_de_datos",db_user,db_password,db_host,db_port,df,"registros_indicadores_value")
 
    for i in yf_list_assets:
+      logger.info(f'Extrayendo, analizando y procesando: {i}')
       df = extract_yf_df("2016-12-31","2026-12-31",i)
       df = processed_database(df)
       df = t.add_column_ticker(df,i)   
       load_dataframe("base_de_datos",db_user,db_password,db_host,db_port,df,"precios_del_mercado")
-  
+
+   logger.info('Extrayendo, analizando y procesando: ^GSPC ')  
    df = extract_yf_df("2016-12-31","2026-12-31","^GSPC")
    df = processed_database(df)
    df = t.add_column_ticker(df,"^GSPC")    
    load_dataframe("base_de_datos",db_user,db_password,db_host,db_port,df,"registros_indicadores_ohlcv")      
-   
+
+   logger.info('Extrayendo, analizando y procesando: DX-Y.NYB')
    df = extract_yf_df("2016-12-31","2026-12-31","DX-Y.NYB")
    df = processed_database(df)
-   t = Transform()
    df = t.add_nan(df)
    df = t.add_column_ticker(df,"DX-Y.NYB")     
    load_dataframe("base_de_datos",db_user,db_password,db_host,db_port,df,"precios_del_mercado")
-   
+
+   logger.info('Extrayendo, analizando y procesando: ^VIX')
    df = extract_yf_df("2016-12-31","2026-12-31","^VIX")
    df = processed_database(df)
    df = t.add_nan(df)
    df = t.add_column_ticker(df,"^VIX")   
    load_dataframe("base_de_datos",db_user,db_password,db_host,db_port,df,"registros_indicadores_ohlcv")   
-   print("Hemos insertado todo correctamente")
+   logger.info("Pipeline finalizado")
 
 if __name__ == "__main__":
     main()
+
