@@ -1,5 +1,8 @@
 import numpy as np
 import pandas as pd
+import logging
+
+logger = logging.getLogger(__name__)
 # REPORT
   
 # Obtain unvalid data
@@ -8,7 +11,10 @@ class REPORT():
    def invalid_volume(self,df):
       try:
          if "Volume" in df.columns:
-            return df["Volume"]> 0
+            valid = df["Volume"]> 0
+            invalid_count = (~valid).sum()
+            logger.debug('La cantidad total de registros inválidos en Volume es: %d', int(invalid_count)) 
+            return valid
          else:
             return pd.Series(True, index=df.index)
       except KeyError as error:
@@ -17,56 +23,80 @@ class REPORT():
    # Función que verifica si el precio máximo es no negativo marcandolo como True
    def invalid_high(self,df):
       try:
-         return df["High"]> 0
+         valid = df["High"]> 0
+         invalid_count = (~valid).sum() 
+         logger.debug('La cantidad total de registros inválidos en High es: %d', int(invalid_count))
+         return valid
       except KeyError as error:
          raise RuntimeError(f"Error al validar el precio máximo no negativo. Error: {error}") from error   
 
-   # Función que verficia si el precio mínimo es no negativo marcandolo como True
+   # Función que verifica si el precio mínimo es no negativo marcandolo como True
    def invalid_low(self,df):
       try:
-         return df["Low"]> 0
+         valid = df["Low"]> 0
+         invalid_count = (~valid).sum()
+         logger.debug('La cantidad total de registros inválidos en Low es: %d', int(invalid_count)) 
+         return valid
       except KeyError as error:
          raise RuntimeError(f"Error al validar el precio mínimo no negativo. Error: {error}") from error
 
    # Función que verifica si el precio de apertura es no negativo marcandolo como True
    def invalid_open(self,df):
       try:
-         return df["Open"]> 0
+         valid = df["Open"]> 0
+         invalid_count = (~valid).sum()
+         logger.debug('La cantidad total de registros inválidos en Open es: %d', int(invalid_count))          
+         return valid
       except KeyError as error:
          raise RuntimeError(f"Error al validar el precio de apertura no negativo. Error: {error}") from error
 
    # Función que verifica si el precio de clausura es no negativo marcandolo como True
    def invalid_close(self,df):
       try:
-         return df["Close"]> 0
+         valid = df["Close"]> 0
+         invalid_count = (~valid).sum()
+         logger.debug('La cantidad total de registros inválidos en Close es: %d', int(invalid_count))                 
+         return valid
       except KeyError as error:
          raise RuntimeError(f"Error al validar el precio de clausura no negativo. Error: {error}") from error
 
    # Función que verifica si el el precio máximo es mayor que el precio mínimo un valor nulo marcandolo como True
    def invalid_highlow_relationship(self,df):
       try:
-         return df['High']>df['Low']
+         valid = df['High']>=df['Low'] 
+         invalid_count = (~valid).sum()
+         logger.debug('La cantidad total de registros inválidos en la relación High-Low es: %d', int(invalid_count))                  
+         return valid
       except KeyError as error:
          raise RuntimeError(f"Error al validar la relación entre el mínimo y máximo precio. Error: {error}") from error
 
    # Función que verifica si el valor es no negativo marcandolo como True
    def invalid_value(self,df):
       try:
-         return df["Value"]> 0
+         valid = df["Value"]> 0
+         invalid_count = (~valid).sum()
+         logger.debug('La cantidad total de registros inválidos en Value es: %d', int(invalid_count))        
+         return valid
       except KeyError as error:
          raise RuntimeError(f"Error al validar el valor no negativo. Error: {error}") from error
 
    # Función que verifica si la observación no tiene ningun valor nulo marcandolo como True
    def notnull(self,df): 
       try:
-         return ~df.isna().any(axis=1)
+         valid = ~df.isna().any(axis=1) 
+         invalid_count = (~valid).sum()
+         logger.debug('La cantidad total de registros con algún valor nulo es: %d', int(invalid_count))         
+         return valid
       except Exception as e:
          raise RuntimeError(f"Error al encontrar los índices de los datos con algún valor nulo. Error: {e}") from e
 
    # Función que verifica si una obsevación tiene una fecha duplicada, marcando True para el segundo duplicado y False para la primera aparición 
    def duplicated_dates(self,df): 
       try:
-         return df['Date'].duplicated(keep='first')          
+         valid = df['Date'].duplicated(keep='first') 
+         invalid_count = valid.sum()
+         logger.debug('La cantidad total de registros con fecha duplicada es: %d', int(invalid_count))         
+         return valid         
       except Exception as e:
          raise RuntimeError(f"Error en encontrar los indicies duplicados. Error: {e}") from e 
 
