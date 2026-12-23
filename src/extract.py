@@ -1,7 +1,9 @@
 import requests
 import yfinance as yf
 import pandas as pd 
+import logging
 
+logger = logging.getLogger(__name__)
 # Función que extrae una lista con las observaciones diarias del indicador financiero/económico
 
 class Extraction():
@@ -24,14 +26,19 @@ class Extraction():
          return dataframe
       
       except requests.exceptions.HTTPError as http_err:
+         logger.error(f"Error de conexión con FRED  {http_err}")
          raise RuntimeError(f"HTTP error occurred: {http_err}") from http_err
       except requests.exceptions.ConnectionError as conn_err:
+         logger.error(f"Error de conexión con FRED: {conn_err}")
          raise RuntimeError(f"Connection error occurred: {conn_err}") from conn_err
       except requests.exceptions.Timeout as timeout_err:
+         logger.error(f"Error de conexión con FRED: {timeout_err}")
          raise RuntimeError(f"Timeout error occurred: {timeout_err}") from timeout_err
       except requests.exceptions.RequestException as err:
+         logger.error(f"Error de conexión con FRED: {err}")
          raise RuntimeError(f"An error occurred: {err}") from err
       except requests.exceptions.JSONDecodeError:
+         logger.error(f"Error de conexión con FRED: {err}")
          raise RuntimeError("Failed to decode JSON response") 
 
 
@@ -60,4 +67,3 @@ class Extraction():
          data = data.drop(columns = ['Dividends','Stock Splits'])
       
       return data
-
