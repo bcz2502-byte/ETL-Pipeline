@@ -11,7 +11,7 @@ from logging_config import setup_logging
 logger = logging.getLogger(__name__)
 
 # Lista de los id de FRED
-fred_list = ["DFII10","DGS10","T5YIE"]
+fred_list = ["DGS10","T5YIE"]
 
 # Lista con los símbolos de yfinance
 yf_list_ohlcv = ["^GSPC"]
@@ -62,8 +62,6 @@ def fill_tables(db_name):
          repo.add_indicator("T5YIE","Inflación implícita a 5 años","Indicador financiero de expectativas")
       if not repo.get_indicator("DGS10"):
          repo.add_indicator("DGS10","Rentabilidad nominal del Treasury a 10 años","Indicador financiero")
-      if not repo.get_indicator("DFII10"):
-         repo.add_indicator("DFII10","Rentabilidad real del Treasury a 10 años","Indicador financiero")
       if not repo.get_indicator("^VIX"):
          repo.add_indicator("^VIX","Índice de volatilidad VIX","Indicador financiero de riesgo")
       if not repo.get_indicator("^GSPC"):
@@ -72,15 +70,17 @@ def fill_tables(db_name):
 ### Funcion que extrae los datos y obtiene un DataFrame en FRED
 def extract_fred_df(observation_start,observation_end,series_id,fred_api_key):
    extract = Extraction()
+   transform = Transform()
    dataframe = extract.extract_fred(observation_start,observation_end,series_id,fred_api_key)
-   dataframe = extract.normalize_fred(dataframe)
+   dataframe = transform.normalize_fred(dataframe)
    return dataframe
 
 ### Funcion que extrae los datos y obtiene un DataFrame en yfinance   
 def extract_yf_df(observation_start,observation_end,ticker_symbol):
    extract = Extraction()
+   transform = Transform()
    dataframe = extract.extract_yf(observation_start,observation_end,ticker_symbol)
-   dataframe = extract.normalize_yf(dataframe)
+   dataframe = transform.normalize_yf(dataframe)
    return dataframe
 
 ### Funcion que devuelve el DataFrame procesado
@@ -120,26 +120,26 @@ def main():
 
    for i in yf_list_assets:
       logger.info(f'Extrayendo, analizando y procesando: {i}')
-      df = extract_yf_df("2016-12-31","2026-12-31",i)
+      df = extract_yf_df("2016-01-01","2026-12-31",i)
       df = processed_database(df)
       df = t.add_column_ticker(df,i)   
       load_dataframe("base_de_datos",db_user,db_password,db_host,db_port,df,"precios_del_mercado")
 
    logger.info('Extrayendo, analizando y procesando: ^GSPC ')  
-   df = extract_yf_df("2016-12-31","2026-12-31","^GSPC")
+   df = extract_yf_df("2016-01-01","2026-12-31","^GSPC")
    df = processed_database(df)
    df = t.add_column_ticker(df,"^GSPC")    
    load_dataframe("base_de_datos",db_user,db_password,db_host,db_port,df,"registros_indicadores_ohlcv")      
 
    logger.info('Extrayendo, analizando y procesando: DX-Y.NYB')
-   df = extract_yf_df("2016-12-31","2026-12-31","DX-Y.NYB")
+   df = extract_yf_df("2016-01-01","2026-12-31","DX-Y.NYB")
    df = processed_database(df)
    df = t.add_nan(df)
    df = t.add_column_ticker(df,"DX-Y.NYB")     
    load_dataframe("base_de_datos",db_user,db_password,db_host,db_port,df,"precios_del_mercado")
 
    logger.info('Extrayendo, analizando y procesando: ^VIX')
-   df = extract_yf_df("2016-12-31","2026-12-31","^VIX")
+   df = extract_yf_df("2016-01-01","2026-12-31","^VIX")
    df = processed_database(df)
    df = t.add_nan(df)
    df = t.add_column_ticker(df,"^VIX")   

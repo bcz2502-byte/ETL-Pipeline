@@ -6,7 +6,7 @@ logger = logging.getLogger(__name__)
 # REPORT
   
 # Obtain unvalid data
-class REPORT():
+class Report():
 # Función que verifica si el volumen es no negativo marcandolo como True
    def invalid_volume(self,df):
       try:
@@ -116,7 +116,7 @@ class REPORT():
 
 
 # CLEAN
-class Clean(REPORT):
+class Clean(Report):
 # Funcion que elimina los duplicados excepto la primera aparición
    def without_duplicated(self,df):
       return df[~self.duplicated_dates(df)]
@@ -143,4 +143,20 @@ class Transform:
       df.insert(1, "ticker", ticker)
       return df
 
+   def normalize_fred(self,data):
+      df = pd.DataFrame(data)
+      df = df.drop(columns=["realtime_start", "realtime_end"])
+      df.columns = ['Date','Value']
+      
+      return df
+
+   def normalize_yf(self,data):
+      data['Date'] = data['Date'].dt.date
+      
+      if (data['Volume'] == 0).all():
+         data = data.drop(columns = ['Volume','Dividends','Stock Splits'])
+      else:
+         data = data.drop(columns = ['Dividends','Stock Splits'])
+      
+      return data
 

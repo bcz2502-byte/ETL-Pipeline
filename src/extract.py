@@ -39,7 +39,7 @@ class Extraction():
          raise RuntimeError(f"An error occurred: {err}") from err
       except requests.exceptions.JSONDecodeError:
          logger.error(f"Error de conexión con FRED: {err}")
-         raise RuntimeError("Failed to decode JSON response") 
+         raise RuntimeError("Failed to decode JSON response") from err
 
 
    ### Yahoo Finance ###
@@ -51,19 +51,4 @@ class Extraction():
       return ticker.history(start = observation_start, end = observation_end).reset_index()
 
 
-   def normalize_fred(self,data):
-      df = pd.DataFrame(data)
-      df = df.drop(columns=["realtime_start", "realtime_end"])
-      df.columns = ['Date','Value']
-      
-      return df
 
-   def normalize_yf(self,data):
-      data['Date'] = data['Date'].dt.date
-      
-      if (data['Volume'] == 0).all():
-         data = data.drop(columns = ['Volume','Dividends','Stock Splits'])
-      else:
-         data = data.drop(columns = ['Dividends','Stock Splits'])
-      
-      return data
