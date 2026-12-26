@@ -39,7 +39,7 @@ class Extraction():
          raise RuntimeError(f"An error occurred: {err}") from err
       except requests.exceptions.JSONDecodeError:
          logger.error(f"Error de conexión con FRED: {err}")
-         raise RuntimeError("Failed to decode JSON response") from err
+         raise RuntimeError("Failed to decode JSON response") 
 
 
    ### Yahoo Finance ###
