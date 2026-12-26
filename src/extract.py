@@ -4,8 +4,8 @@ import pandas as pd
 import logging
 
 logger = logging.getLogger(__name__)
-# Función que extrae una lista con las observaciones diarias del indicador financiero/económico
 
+# Función que extrae una lista con las observaciones diarias del indicador financiero/económico
 class Extraction():
    
    def extract_fred(self,observation_start,observation_end,series_id,fred_api_key):
@@ -40,9 +40,6 @@ class Extraction():
       except requests.exceptions.JSONDecodeError:
          logger.error(f"Error de conexión con FRED: {err}")
          raise RuntimeError("Failed to decode JSON response") 
-
-
-   ### Yahoo Finance ###
 
 
    # Función que extrae un dataframe con las obeservaciones diarias del indicador financiero/económico

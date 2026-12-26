@@ -3,9 +3,8 @@ import pandas as pd
 import logging
 
 logger = logging.getLogger(__name__)
+
 # REPORT
-  
-# Obtain unvalid data
 class Report():
 # Función que verifica si el volumen es no negativo marcandolo como True
    def invalid_volume(self,df):
@@ -143,6 +142,7 @@ class Transform:
       df.insert(1, "ticker", ticker)
       return df
 
+# Funciones que formatean la estructura del dataframe
    def normalize_fred(self,data):
       df = pd.DataFrame(data)
       df = df.drop(columns=["realtime_start", "realtime_end"])

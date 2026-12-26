@@ -1,6 +1,6 @@
 import psycopg2 
 
-# Creamos una clase conexión a la base de datos
+# Conexión a la base de datos
 class DataBaseConnection:
     def __init__ (self,database,usuario,password,host = "localhost",port = 5432,autocommit=False):
         self.database = database

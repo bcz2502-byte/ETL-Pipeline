@@ -4,7 +4,7 @@ import numpy as np
 
 # python -m pytest test/test_transform.py -v
 
-
+# Test de invalid_volume
 def test_invalid_volume():
     volumes = [0,1,-1]
     dates = ['2026-01-01','2026-02-01','2026-03-01']
@@ -23,7 +23,7 @@ def test_invalid_volume():
 
     assert expected.equals(result)                                          # Verifica si las dos series expected y result son iguales
 
-
+# Test de notnull
 def test_notnull():
     data_1 = [np.nan,'1'] 
     data_2 = ['1','2']
@@ -42,6 +42,7 @@ def test_notnull():
 
     assert expected.equals(result)
 
+# Test de without_duplicated
 def test_without_duplicated():
     data_1 = ['2026-10-10','2026-10-10','2026-10-11'] 
     data_2 = ['INDPRO','INDPRO','INDPRO']

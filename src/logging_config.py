@@ -2,7 +2,7 @@ import logging
 import logging.config
 from pathlib import Path
 
-
+# Configuaración principal del logging
 def setup_logging(log_dir: str = "logs", level: str = "INFO") -> None:
     Path(log_dir).mkdir(parents=True, exist_ok=True)
 

@@ -3,8 +3,7 @@ from sqlalchemy.engine import URL
 from sqlalchemy.dialects.postgresql import insert
 
 class Load:
-
-### Conexión a la base de datos    
+# Conexión a la base de datos    
     def __init__(self,db_name,user,password,host,port):  
        self.db_name = db_name
        self.user = user
@@ -21,7 +20,7 @@ class Load:
        )
        self.engine = create_engine(self.url)
 
-
+# Función insertar + actualizar
     def upsert_method(self, table, conn, keys, data_iter):
 
         records = [dict(zip(keys, row)) for row in data_iter]
@@ -45,7 +44,7 @@ class Load:
         conn.execute(stmt)
 
 
-### Función que inserta un dataframe en una base de datos
+# Función que inserta un dataframe en una base de datos
     def append_dataframe(self,df,table):       
         df.to_sql(
             name=table,

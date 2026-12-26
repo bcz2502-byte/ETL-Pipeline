@@ -1,5 +1,6 @@
 from psycopg2 import sql
 
+# Repositorios SQL
 class DataBaseRepository:
 
     def __init__(self,connection):

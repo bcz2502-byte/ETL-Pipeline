@@ -33,7 +33,7 @@ db_password = os.environ["DB_PASSWORD"]
 
 
 
-### Funcion que crea la base de datos con las tablas en PostgreSQL
+# Funciones que crean la base de datos y las tablas en PostgreSQL
 def create_database(dbname):
    with DataBaseConnection(db_name,db_user,db_password,db_host,db_port,autocommit=True) as psql:            
       repo = DataBaseRepository(psql)
@@ -48,7 +48,7 @@ def create_tables(dbname):
       repo.create_table_indicator_ohlcv()
       repo.create_table_indicator_value()
 
-### Funcion que rellena los indicadores 
+# Funcion que rellena los indicadores 
 def fill_tables(db_name):
    with DataBaseConnection(db_name,db_user,db_password,db_host,db_port) as psql:            
       repo = DataBaseRepository(psql)
@@ -67,7 +67,7 @@ def fill_tables(db_name):
       if not repo.get_indicator("^GSPC"):
          repo.add_indicator("^GSPC","Índice S&P 500","Índice bursátil")
 
-### Funcion que extrae los datos y obtiene un DataFrame en FRED
+# Funcion que extrae los datos y obtiene un DataFrame en FRED
 def extract_fred_df(observation_start,observation_end,series_id,fred_api_key):
    extract = Extraction()
    transform = Transform()
@@ -75,7 +75,7 @@ def extract_fred_df(observation_start,observation_end,series_id,fred_api_key):
    dataframe = transform.normalize_fred(dataframe)
    return dataframe
 
-### Funcion que extrae los datos y obtiene un DataFrame en yfinance   
+# Funcion que extrae los datos y obtiene un DataFrame en yfinance   
 def extract_yf_df(observation_start,observation_end,ticker_symbol):
    extract = Extraction()
    transform = Transform()
@@ -83,7 +83,7 @@ def extract_yf_df(observation_start,observation_end,ticker_symbol):
    dataframe = transform.normalize_yf(dataframe)
    return dataframe
 
-### Funcion que devuelve el DataFrame procesado
+# Funcion que devuelve el DataFrame procesado
 def processed_database(dataframe):
    clean = Clean()
    dataframe = clean.without_duplicated(dataframe)
@@ -92,12 +92,12 @@ def processed_database(dataframe):
    dataframe.columns = dataframe.columns.str.lower()
    return dataframe
 
-### Funcion que carga los datos a la base de datos
+# Funcion que carga los datos a la base de datos
 def load_dataframe(db_name,user,password,host,port,dataframe,table):
    load = Load(db_name,user,password,host,port)
    load.append_dataframe(dataframe,table)
 
-### Funcion Main
+# Funcion Main
 def main():
    setup_logging(level="INFO")
    logger.info("Pipeline iniciado")
